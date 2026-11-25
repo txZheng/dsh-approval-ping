@@ -1,0 +1,42 @@
+name: check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Parse the Host half
+        run: node --check index.js
+      - name: Parse the browser half
+        run: node --check client.js
+      - name: Validate manifests and dictionaries
+        run: |
+          node -e "
+            const fs = require('node:fs')
+            for (const file of ['package.json', 'locale/en.json', 'locale/zh.json']) {
+              JSON.parse(fs.readFileSync(file, 'utf8'))
+              console.log(file, 'OK')
+            }
+          "
+      - name: Both dictionaries carry the same keys
+        run: |
+          node -e "
+            const fs = require('node:fs')
+            const zh = JSON.parse(fs.readFileSync('locale/zh.json', 'utf8'))
+            const en = JSON.parse(fs.readFileSync('locale/en.json', 'utf8'))
+            const keys = (o) => Object.keys(o.meta).sort().join(',')
+            if (keys(zh) !== keys(en)) throw new Error('locale meta keys differ')
+            console.log('locale meta keys match')
+          "
+      - name: Client smoke test
+        run: node test/smoke.mjs

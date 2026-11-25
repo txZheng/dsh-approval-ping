@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+pnpm-lock.yaml
+
+# Local diagnostic log (written to the OS temp directory, never here)
+*.log
+
+# Local environment and packaging leftovers
+.env*
+.npmrc
+*.tgz
+coverage/
+
+# Editor and OS noise
+.DS_Store
+.idea/
+.vscode/
+.history/
+*.swp
+Thumbs.db

@@ -1,0 +1,13 @@
+- insert:
+    - id: approval-ping
+      name: dsh-approval-ping
+      config:
+        # alert:  a native dialog with Reject / Allow once while DSH is not in front
+        # banner: one Notification Center banner, no buttons; answer in the page
+        # off:    no system surface at all; corner card and browser notification only
+        mode: alert
+        # How long the dialog waits for an answer before it closes itself (5-600).
+        timeoutSeconds: 90
+        # Write a diagnostic log to the OS temp directory. Off by default; it only
+        # records tool names and outcomes, never command text or session titles.
+        debug: false

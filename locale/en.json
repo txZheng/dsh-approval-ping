@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Approval ping",
+    "description": "When DSH needs an approval: a native macOS dialog with Reject / Allow once while the window is behind another app (session, auto-review verdict and the requester's own words in the body), a full corner card for another session, or a single jump line when the request belongs to the session you are viewing. Every surface answers the same pending request."
+  }
+}
