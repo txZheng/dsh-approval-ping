@@ -5,6 +5,14 @@
   "type": "module",
   "description": "Show a native macOS dialog (or a corner card) when DSH needs an approval, with the auto-review verdict, so you can answer without switching back to the window.",
   "author": "dsh-approval-ping contributors",
+  "homepage": "https://github.com/txZheng/dsh-approval-ping#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/txZheng/dsh-approval-ping.git"
+  },
+  "bugs": {
+    "url": "https://github.com/txZheng/dsh-approval-ping/issues"
+  },
   "scripts": {
     "test": "node test/smoke.mjs"
   },
