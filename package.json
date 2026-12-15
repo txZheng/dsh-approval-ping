@@ -1,6 +1,6 @@
 {
   "name": "dsh-approval-ping",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "type": "module",
   "description": "Show a native macOS dialog (or a corner card) when DSH needs an approval, with the auto-review verdict, so you can answer without switching back to the window.",
