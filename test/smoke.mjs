@@ -4,9 +4,12 @@
  * The module is a plain `window.__ModuleLoader__.load({ id, factory })` factory, so it can be
  * executed in Node with a minimal React stub and fake Client services. The test proves that:
  *  - the module registers both locale dictionaries and binds a translator;
- *  - apply() wires the session-status subscription and the slot without throwing;
+ *  - apply() wires the pendingInteractions subscription and the slot without throwing;
  *  - a pending approval in a background window is relayed to the Host and its answer applied;
  *  - the overlay renders the card with localized text.
+ *
+ * The uiSession stub mirrors DSH 0.3.0-rc.2: `pendingInteractions` maps session ids directly to
+ * pending-interaction objects; there is no `sessionStatus` / `pendingInteraction` wrapper.
  *
  * It does not test real rendering, CSS, or the Host.
  */
@@ -62,18 +65,20 @@ const client = moduleDefinition.factory((name) => {
 })
 assert.deepEqual(client.inject, ['slots', 'uiSession', 'sessions', 'layout', 'locale'])
 
-/* Fake Client services. */
-const statusListeners = new Set()
-const status = new Map()
+/* Fake Client services (DSH 0.3.0-rc.2 uiSession shape). */
+const pendingListeners = new Set()
+const pending = new Map()
 const registrations = []
 const dictionaries = []
 let registeredSlot = null
 
 const ctx = {
   uiSession: {
-    sessionStatus: {
-      getSnapshot: () => status,
-      subscribe: (fn) => { statusListeners.add(fn); return () => statusListeners.delete(fn) },
+    // 0.3.0-rc.2 removed sessionStatus; fail loudly if the client still touches it.
+    get sessionStatus() { throw new Error('legacy uiSession.sessionStatus accessed') },
+    pendingInteractions: {
+      getSnapshot: () => pending,
+      subscribe: (fn) => { pendingListeners.add(fn); return () => pendingListeners.delete(fn) },
     },
   },
   sessions: { list: { getSnapshot: () => ({ byId: {} }) } },
@@ -105,22 +110,20 @@ assert.equal(Object.keys(dictionaries[0][1].en).length, Object.keys(dictionaries
 assert.ok(registeredSlot, 'the overlay is registered')
 assert.equal(registeredSlot.options.name, 'shell.overlay')
 assert.equal(registeredSlot.options.id, 'approval-ping')
-assert.ok(statusListeners.size > 0, 'session status is subscribed')
+assert.ok(pendingListeners.size > 0, 'pendingInteractions is subscribed')
 
 /* A pending approval arrives while the window is in the background. */
 let answered = null
-status.set('session-1', {
-  pendingInteraction: {
-    kind: 'approval',
-    toolName: 'bash',
-    reason: 'Auto review denied this tool call; its body was not executed: rm -rf /tmp/x',
-    displayReason: { zh: 'Auto review 拒绝了此调用：危险命令', en: 'Auto review denied this call: dangerous command' },
-    key: 'pending-1',
-    answerable: true,
-    answer: async (outcome) => { answered = outcome },
-  },
+pending.set('session-1', {
+  kind: 'approval',
+  toolName: 'bash',
+  reason: 'Auto review denied this tool call; its body was not executed: rm -rf /tmp/x',
+  displayReason: { zh: 'Auto review 拒绝了此调用：危险命令', en: 'Auto review denied this call: dangerous command' },
+  key: 'pending-1',
+  answerable: true,
+  answer: async (outcome) => { answered = outcome },
 })
-for (const listener of statusListeners) listener()
+for (const listener of pendingListeners) listener()
 await new Promise((resolve) => setTimeout(resolve, 0))
 await new Promise((resolve) => setTimeout(resolve, 0))
 

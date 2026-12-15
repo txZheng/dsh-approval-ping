@@ -1,7 +1,7 @@
 /**
  * Approval ping — Client half.
  *
- * Subscribes to `ctx.uiSession.sessionStatus`. When any session gets an approval
+ * Subscribes to `ctx.uiSession.pendingInteractions`. When any session gets an approval
  * pending:
  *  1. window not in front (another app, minimized) → ask the Host for a native
  *     system dialog; the answer applies immediately;
@@ -299,9 +299,8 @@ window.__ModuleLoader__.load({
         const readItems = () => {
           const next = []
           let map
-          try { map = uiSession.sessionStatus.getSnapshot() } catch (error) { return next }
-          for (const [sessionId, status] of map) {
-            const pending = status && status.pendingInteraction
+          try { map = uiSession.pendingInteractions.getSnapshot() } catch (error) { return next }
+          for (const [sessionId, pending] of map) {
             if (!pending || pending.kind !== 'approval') continue
             next.push({
               sessionId,
@@ -545,7 +544,7 @@ window.__ModuleLoader__.load({
          * Lifecycle
          * -------------------------------------------------------------- */
         ctx.effect(() => {
-          const stop = uiSession.sessionStatus.subscribe(sync)
+          const stop = uiSession.pendingInteractions.subscribe(sync)
           sync()
           return () => {
             stop()
@@ -555,7 +554,7 @@ window.__ModuleLoader__.load({
             nativeAsks.clear()
             announced.clear()
           }
-        }, 'approval-ping: session status')
+        }, 'approval-ping: pending interactions')
 
         ctx.slots.inject('shell.overlay', () => ctx.slots.register({
           name: 'shell.overlay',

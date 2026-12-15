@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- 0.3.0-rc.2 compatibility: `uiSession.sessionStatus` is gone; the plugin now reads
+  `uiSession.pendingInteractions`, whose map values are the pending interactions themselves
+  (no `pendingInteraction` wrapper).
+
 ## 0.2.0
 
 Public-release preparation.
